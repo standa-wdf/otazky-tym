@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="cs">
+<!-- Fáze 2 (design): one-pager vygenerovaný v claude.ai jako artifact (prompt na stránce cvičení 11),
+     stažený jako HTML. Statická maketa s vymyšlenými daty, bez JavaScriptu a bez serveru.
+     Podle ní pak agent udělá src/main/resources/static/index.html, která volá API. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otázky na přednášku (maketa)</title>
+  <style>
+    :root { --modra: #0473b3; --pozadi: #f5f8fb; --text: #1b2733; --sedy: #5d6b78; --ramecek: #dbe3ea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--pozadi); color: var(--text); }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    .podtitul { margin: 0 0 20px; color: var(--sedy); }
+    form { background: #fff; border: 1px solid var(--ramecek); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
+    textarea, input { font: inherit; padding: 10px; border: 1px solid var(--ramecek); border-radius: 8px; width: 100%; }
+    textarea { min-height: 70px; }
+    .radek { display: flex; gap: 10px; }
+    button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 10px 16px; }
+    .odeslat { background: var(--modra); color: #fff; white-space: nowrap; }
+    ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+    li { background: #fff; border: 1px solid var(--ramecek); border-radius: 12px; padding: 12px 14px; display: flex; gap: 14px; align-items: center; }
+    .hlas { background: #e7f5ff; color: var(--modra); min-width: 56px; display: grid; justify-items: center; padding: 6px 10px; }
+    .hlas strong { font-size: 1.2rem; }
+    .otazka { margin: 0 0 4px; }
+    .kdo { margin: 0; color: var(--sedy); font-size: .85rem; }
+    .hero { padding: 8px 0 20px; }
+    .hero h1 { font-size: 2rem; }
+    .kroky { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 28px; }
+    .krok { background: #fff; border: 1px solid var(--ramecek); border-radius: 12px; padding: 14px; }
+    .krok b { display: block; color: var(--modra); margin-bottom: 4px; }
+    h2 { font-size: 1.2rem; margin: 0 0 12px; }
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <h1>Otázky na přednášku</h1>
+    <p class="podtitul">Zeptejte se a hlasujte. Nahoře jsou otázky, které zajímají nejvíc lidí.</p>
+  </section>
+
+  <section class="kroky">
+    <div class="krok"><b>1. Zeptejte se</b>Z mobilu nebo notebooku, klidně anonymně.</div>
+    <div class="krok"><b>2. Hlasujte</b>Stejná otázka? Dejte jí hlas místo psaní nové.</div>
+    <div class="krok"><b>3. Dostanete odpověď</b>Přednášející odpoví na konci kapitoly na ty nahoře.</div>
+  </section>
+
+  <h2>Zkuste to</h2>
+
+  <form>
+    <textarea placeholder="Na co se chcete zeptat?"></textarea>
+    <div class="radek">
+      <input placeholder="Jméno (nepovinné)">
+      <button class="odeslat" type="button">Zeptat se</button>
+    </div>
+  </form>
+
+  <ul>
+    <li><button class="hlas">▲<strong>12</strong></button>
+      <div><p class="otazka">Počítá se do limitu i to, co agent jen čte?</p><p class="kdo">anonym · 9:14</p></div></li>
+    <li><button class="hlas">▲<strong>7</strong></button>
+      <div><p class="otazka">Můžu na semestrálku použít Copilot místo Claude Code?</p><p class="kdo">Jana · 9:21</p></div></li>
+    <li><button class="hlas">▲<strong>3</strong></button>
+      <div><p class="otazka">Jak poznám, že agent nečte můj .env?</p><p class="kdo">Petr · 9:30</p></div></li>
+    <li><button class="hlas">▲<strong>0</strong></button>
+      <div><p class="otazka">Bude zkouška z toho, co dnes nainstalujeme?</p><p class="kdo">anonym · 9:42</p></div></li>
+  </ul>
+</main>
+</body>
+</html>

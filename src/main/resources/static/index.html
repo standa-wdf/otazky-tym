@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Otázky na přednášku</title>
+  <style>
+    :root { --modra: #0473b3; --pozadi: #f5f8fb; --text: #1b2733; --sedy: #5d6b78; --ramecek: #dbe3ea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--pozadi); color: var(--text); }
+    main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    .podtitul { margin: 0 0 20px; color: var(--sedy); }
+    form { background: #fff; border: 1px solid var(--ramecek); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
+    textarea, input { font: inherit; padding: 10px; border: 1px solid var(--ramecek); border-radius: 8px; width: 100%; }
+    textarea { resize: vertical; min-height: 70px; }
+    .radek { display: flex; gap: 10px; }
+    button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+    .odeslat { background: var(--modra); color: #fff; white-space: nowrap; }
+    .chyba { color: #c92a2a; margin: 0; min-height: 1.2em; }
+    ul { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+    li { background: #fff; border: 1px solid var(--ramecek); border-radius: 12px; padding: 12px 14px; display: flex; gap: 14px; align-items: center; }
+    .hlas { background: #e7f5ff; color: var(--modra); min-width: 56px; display: grid; justify-items: center; padding: 6px 10px; }
+    .hlas strong { font-size: 1.2rem; }
+    .otazka { margin: 0 0 4px; }
+    .kdo { margin: 0; color: var(--sedy); font-size: .85rem; }
+    .prazdno { color: var(--sedy); text-align: center; padding: 24px; }
+    .hero { padding: 8px 0 20px; }
+    .hero h1 { font-size: 2rem; }
+    .kroky { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 0 0 28px; }
+    .krok { background: #fff; border: 1px solid var(--ramecek); border-radius: 12px; padding: 14px; }
+    .krok b { display: block; color: var(--modra); margin-bottom: 4px; }
+    h2 { font-size: 1.2rem; margin: 0 0 12px; }
+    .prostredi { background: #fff3bf; border: 1px solid #f0c000; border-radius: 8px; padding: 6px 12px; font-size: .85rem; display: inline-block; margin: 0 0 8px; }
+    .prostredi[hidden] { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="prostredi" id="prostredi" hidden></p>
+
+  <section class="hero">
+    <h1>Otázky na přednášku</h1>
+    <p class="podtitul">Zeptejte se a hlasujte. Nahoře jsou otázky, které zajímají nejvíc lidí.</p>
+  </section>
+
+  <section class="kroky">
+    <div class="krok"><b>1. Zeptejte se</b>Z mobilu nebo notebooku, klidně anonymně.</div>
+    <div class="krok"><b>2. Hlasujte</b>Stejná otázka? Dejte jí hlas místo psaní nové.</div>
+    <div class="krok"><b>3. Dostanete odpověď</b>Přednášející odpoví na konci kapitoly na ty nahoře.</div>
+  </section>
+
+  <h2>Zkuste to</h2>
+
+  <form id="formular">
+    <textarea id="text" maxlength="300" placeholder="Na co se chcete zeptat?" required></textarea>
+    <div class="radek">
+      <input id="autor" maxlength="50" placeholder="Jméno (nepovinné)">
+      <button class="odeslat" type="submit">Zeptat se</button>
+    </div>
+    <p class="chyba" id="chyba"></p>
+  </form>
+
+  <ul id="seznam"></ul>
+</main>
+
+<script>
+  const seznam = document.getElementById('seznam');
+  const chyba = document.getElementById('chyba');
+
+  async function nacti() {
+    const odpoved = await fetch('/api/questions');
+    vykresli(await odpoved.json());
+  }
+
+  function vykresli(otazky) {
+    seznam.replaceChildren();
+    if (otazky.length === 0) {
+      seznam.innerHTML = '<li class="prazdno">Zatím žádné otázky. Buďte první.</li>';
+      return;
+    }
+    for (const o of otazky) {
+      const li = document.createElement('li');
+      const hlas = document.createElement('button');
+      hlas.className = 'hlas';
+      hlas.title = 'Dát hlas';
+      hlas.innerHTML = `▲<strong>${o.votes}</strong>`;
+      hlas.onclick = () => hlasuj(o.id);
+      const obsah = document.createElement('div');
+      const text = document.createElement('p');
+      text.className = 'otazka';
+      text.textContent = o.text;                       // textContent, ne innerHTML: žádné XSS
+      const kdo = document.createElement('p');
+      kdo.className = 'kdo';
+      kdo.textContent = `${o.author} · ${new Date(o.createdAt).toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' })}`;
+      obsah.append(text, kdo);
+      li.append(hlas, obsah);
+      seznam.append(li);
+    }
+  }
+
+  async function hlasuj(id) {
+    await fetch(`/api/questions/${id}/vote`, { method: 'POST' });
+    nacti();
+  }
+
+  document.getElementById('formular').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    chyba.textContent = '';
+    const odpoved = await fetch('/api/questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: document.getElementById('text').value, author: document.getElementById('autor').value }),
+    });
+    if (!odpoved.ok) {
+      const problem = await odpoved.json();
+      chyba.textContent = problem.detail ?? 'Otázku se nepodařilo uložit.';
+      return;
+    }
+    document.getElementById('text').value = '';
+    nacti();
+  });
+
+  nacti();
+  setInterval(nacti, 5000);                            // otázky ostatních bez F5
+
+  // Štítek prostředí, ať si nikdo nesplete DEV nebo TEST s ostrým provozem. Na PROD se neukazuje.
+  fetch('/api/info').then((o) => o.json()).then(({ env, database }) => {
+    if (env === 'prod') return;
+    const stitek = document.getElementById('prostredi');
+    stitek.textContent = `${env.toUpperCase()} · ${database}`;
+    stitek.hidden = false;
+  });
+</script>
+</body>
+</html>
